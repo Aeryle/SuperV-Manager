@@ -1,0 +1,74 @@
+[package]
+name = "super-v-manager"
+version = "0.1.0"
+edition = "2024"
+description = "A modern native manager for Hyper-V virtual machines"
+license = "MIT"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["wgpu", "default_fonts", "wayland", "x11"] }
+egui_extras = { version = "0.38", default-features = false }
+egui-phosphor = "0.15"
+rfd = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.23"
+image = { version = "0.25", default-features = false, features = ["png"] }
+chrono = { version = "0.4.38", default-features = false, features = ["clock"] }
+pgp = { version = "0.22", default-features = false }
+sha-crypt = "0.6"
+ureq = { version = "3", default-features = false, features = ["native-tls-no-default"] }
+getrandom = "0.3"
+sha2 = "0.10"
+
+# The integrated console speaks Hyper-V's console protocol (RDP on port 2179)
+# directly, so these are only needed on Windows.
+[target.'cfg(windows)'.dependencies]
+ironrdp-vmconnect = "0.1"
+ironrdp-connector = "0.11"
+ironrdp-async = "0.11"
+ironrdp-tokio = "0.11"
+ironrdp-session = "0.12"
+ironrdp-graphics = "0.10"
+ironrdp-pdu = "0.10"
+ironrdp-core = "0.3"
+ironrdp-dvc = "0.9"
+# The enhanced session: the clipboard shared with the guest, and a guest
+# screen that follows the size of the window.
+ironrdp-cliprdr = "0.8"
+ironrdp-cliprdr-native = "0.8"
+ironrdp-displaycontrol = "0.9"
+ironrdp-svc = "0.9"
+ironrdp-tls = { version = "0.3", default-features = false, features = ["native-tls"] }
+tokio = { version = "1", features = ["rt", "net", "io-util", "sync", "time", "macros"] }
+# For the handle of the application's own window, which the UI toolkit
+# only gives out in this form.
+raw-window-handle = "0.6"
+windows-sys = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Gdi",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Threading",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+[build-dependencies]
+embed-manifest = "1.5"
+
+[profile.release]
+opt-level = 2
+lto = "thin"
+strip = true
+
+[profile.dev.package."*"]
+opt-level = 2
+
+# winscard 0.4.0 with its compression switched to the pure Rust backend, so
+# that nothing in the dependency tree needs a C compiler (see vendor/README.md).
+[patch.crates-io]
+winscard = { path = "vendor/winscard" }
