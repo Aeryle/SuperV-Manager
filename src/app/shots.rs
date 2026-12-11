@@ -290,10 +290,12 @@ const STEPS: &[Step] = &[
         },
     },
     Step {
-        // Back to English, so that a tour started midway is in English too.
+        // Back to the language of the tour (English unless --language says
+        // otherwise), so that a tour started midway is in it too.
         name: "33-activity",
         setup: |app| {
-            app.set_language("en");
+            let language = app.options.language.clone().unwrap_or_else(|| "en".to_owned());
+            app.set_language(&language);
             app.dialog = None;
             app.show_activity = true;
             select_vm(app, "TestOne/Test", VmTab::Overview);
@@ -366,11 +368,26 @@ impl ShotRunner {
     }
 }
 
+/// A screenshot as a PNG file: without transparency, which a screenshot
+/// does not have, and compressed as far as the format goes, because these
+/// pictures end up in the documentation.
+fn encode_png(rgba: &[u8], width: u32, height: u32) -> Result<Vec<u8>, String> {
+    use image::ImageEncoder;
+    use image::codecs::png::{CompressionType, FilterType, PngEncoder};
+    if rgba.len() != width as usize * height as usize * 4 {
+        return Err("screenshot has an unexpected size".into());
+    }
+    let rgb: Vec<u8> = rgba.chunks_exact(4).flat_map(|pixel| [pixel[0], pixel[1], pixel[2]]).collect();
+    let mut file = Vec::new();
+    PngEncoder::new_with_quality(&mut file, CompressionType::Best, FilterType::Adaptive)
+        .write_image(&rgb, width, height, image::ExtendedColorType::Rgb8)
+        .map_err(|e| e.to_string())?;
+    Ok(file)
+}
+
 fn save(image: &egui::ColorImage, path: &std::path::Path) -> Result<(), String> {
-    let (width, height) = (image.width(), image.height());
-    let buffer = image::RgbaImage::from_raw(width as u32, height as u32, image.as_raw().to_vec())
-        .ok_or("screenshot has an unexpected size")?;
-    buffer.save(path).map_err(|e| e.to_string())
+    let file = encode_png(image.as_raw(), image.width() as u32, image.height() as u32)?;
+    std::fs::write(path, file).map_err(|e| e.to_string())
 }
 
 impl App {
@@ -470,5 +487,40 @@ impl App {
             }
         }
         self.shots = Some(runner);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_screenshot_is_saved_as_the_picture_it_is() {
+        // A small picture with flat areas and a gradient, like the interface.
+        let (width, height) = (64u32, 40u32);
+        let mut rgba = Vec::new();
+        for y in 0..height {
+            for x in 0..width {
+                let flat = x < 40;
+                rgba.extend([if flat { 24 } else { (x * 4) as u8 }, if flat { 26 } else { (y * 6) as u8 }, 32, 255]);
+            }
+        }
+        let file = encode_png(&rgba, width, height).unwrap();
+        let back = image::load_from_memory(&file).unwrap();
+        assert_eq!((back.width(), back.height()), (width, height));
+        // No transparency is stored, and every pixel is the one that was drawn.
+        assert_eq!(back.color(), image::ColorType::Rgb8);
+        assert_eq!(back.to_rgba8().into_raw(), rgba);
+        // A picture of the wrong size is refused instead of saved skewed.
+        assert!(encode_png(&rgba[4..], width, height).is_err());
+    }
+
+    #[test]
+    fn every_view_of_the_tour_has_a_name_of_its_own() {
+        let mut names: Vec<&str> = STEPS.iter().map(|step| step.name).collect();
+        let count = names.len();
+        names.sort_unstable();
+        names.dedup();
+        assert_eq!(names.len(), count);
     }
 }
