@@ -363,8 +363,10 @@ installation (no extra tools needed, the linker that ships with Rust is used):
 tools/build-windows.sh
 ```
 
-The result is `target/x86_64-pc-windows-msvc/release/super-v-manager.exe`, a
-single file with no runtime dependencies.
+The result is `target/x86_64-pc-windows-msvc/release/super-v-manager.exe`
+(`target/release/super-v-manager.exe` for the plain build on Windows), a
+single file with no runtime dependencies: the C runtime is linked into it
+(`.cargo/config.toml`), so no Visual C++ redistributable is needed.
 
 Set `SUPERV_EXECUTION_LEVEL=asInvoker` while building for a variant that never
 asks for elevation at startup.
@@ -372,6 +374,23 @@ asks for elevation at startup.
 No C compiler is involved. `vendor/winscard` is a copy of that crate with one
 dependency feature changed to keep it that way; `vendor/README.md` has the
 details.
+
+## Releases
+
+Publishing a release on GitHub starts `.github/workflows/release.yml`. On
+GitHub's Windows machines it runs the tests and builds the program from the
+release's tag, then adds `super-v-manager.exe` to the release's files. Nothing
+is attached when a test fails.
+
+The tag has to be the version in `Cargo.toml`, with or without a leading `v`
+(`v0.1.0` or `0.1.0`), because that is the version the program shows. So, for
+a new version: change it in `Cargo.toml`, build once so that `Cargo.lock`
+follows (the workflow builds with `--locked` and refuses a lock file that is
+behind), commit both, then publish the release with the matching tag.
+
+*Run workflow* on the repository's Actions page does the same without a
+release. The executable is then kept with the run only, which is a way to try
+a build before releasing it.
 
 ## Testing
 
@@ -453,7 +472,8 @@ tools/readme-images.sh tour-fr fr
 
 `--screenshot-from 23` starts the tour at the first view whose name starts
 with that. The script copies the views the READMEs use and gives them their
-names there.
+names there. `docs/images/logo.png` is the application's own icon
+(`src/icon.rs`) at 256 pixels.
 
 ## How it works
 

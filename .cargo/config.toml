@@ -1,0 +1,7 @@
+# The C runtime is linked into the program, so that the executable needs
+# nothing but Windows itself: no Visual C++ redistributable to install.
+#
+# Flags given through RUSTFLAGS or CARGO_ENCODED_RUSTFLAGS replace these, so
+# anything that sets those (tools/build-windows.sh does) repeats the flag.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]

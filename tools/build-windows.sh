@@ -45,8 +45,10 @@ if ! rustup target list --installed | grep -qx "$TARGET"; then
 fi
 
 # Flags are separated by the unit separator so paths may contain spaces.
+# They replace the ones in .cargo/config.toml, hence the static C runtime
+# is asked for again here.
 SEP=$'\x1f'
-export CARGO_ENCODED_RUSTFLAGS="-Clinker=rust-lld${SEP}-Clinker-flavor=lld-link${SEP}-Lnative=${MSVC_LIB}${SEP}-Lnative=${SDK_UM_LIB}${SEP}-Lnative=${SDK_UCRT_LIB}"
+export CARGO_ENCODED_RUSTFLAGS="-Ctarget-feature=+crt-static${SEP}-Clinker=rust-lld${SEP}-Clinker-flavor=lld-link${SEP}-Lnative=${MSVC_LIB}${SEP}-Lnative=${SDK_UM_LIB}${SEP}-Lnative=${SDK_UCRT_LIB}"
 
 cargo build --target "$TARGET" "${PROFILE_ARGS[@]}"
 echo "built target/$TARGET/$PROFILE_DIR/super-v-manager.exe"

@@ -1,0 +1,7 @@
+# Text is stored and checked out with LF line endings on every system, so
+# that a checkout on Windows (GitHub's build machines included) holds the same
+# files as one on Linux. The scripts and translations are compiled into the
+# program exactly as they are on disk.
+* text=auto eol=lf
+*.png binary
+*.bmp binary
