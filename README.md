@@ -112,13 +112,13 @@ Other open-source apps for Hyper-V are worth a look too, such as
    Enterprise and Education, and on Windows Server. To turn it on, search for
    *Turn Windows features on or off* in the Start menu, tick *Hyper-V* and
    restart.
-2. Download `super-v-manager.exe` from the
+2. Download `SuperV-Manager.exe` from the
    [Releases page](https://github.com/Aeryle/SuperV-Manager/releases).
 3. Run it. There is nothing to install. Windows asks for administrator rights,
    as it does for Hyper-V Manager.
 4. Click *New VM*.
 
-Only curious? `super-v-manager.exe --demo` opens the app with sample VMs and
+Only curious? `SuperV-Manager.exe --demo` opens the app with sample VMs and
 changes nothing on your PC. The screenshots on this page were taken that way.
 
 ## Good to know

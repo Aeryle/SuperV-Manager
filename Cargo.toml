@@ -5,6 +5,12 @@ edition = "2024"
 description = "A modern native manager for Hyper-V virtual machines"
 license = "MIT"
 
+# The program is built as SuperV-Manager.exe. The package keeps its lower-case
+# name, as packages do.
+[[bin]]
+name = "SuperV-Manager"
+path = "src/main.rs"
+
 [dependencies]
 eframe = { version = "0.38", default-features = false, features = ["wgpu", "default_fonts", "wayland", "x11"] }
 egui_extras = { version = "0.38", default-features = false }

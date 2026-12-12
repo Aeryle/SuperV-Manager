@@ -24,7 +24,7 @@ use std::sync::Arc;
 const USAGE: &str = "\
 Super-V Manager
 
-Usage: super-v-manager [options]
+Usage: SuperV-Manager [options]
 
   --demo               Use a simulated host instead of Hyper-V (changes nothing)
   --light              Start with the light theme
@@ -195,7 +195,7 @@ mod tests {
     use super::*;
 
     fn args(list: &[&str]) -> impl Iterator<Item = String> {
-        std::iter::once("super-v-manager").chain(list.iter().copied()).map(str::to_owned).collect::<Vec<_>>().into_iter()
+        std::iter::once("SuperV-Manager").chain(list.iter().copied()).map(str::to_owned).collect::<Vec<_>>().into_iter()
     }
 
     #[test]

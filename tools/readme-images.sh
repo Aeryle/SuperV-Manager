@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Copies the pictures the READMEs use out of a screenshot tour.
 #
-#   super-v-manager.exe --demo --screenshot tour-en
-#   super-v-manager.exe --demo --language fr --screenshot tour-fr
+#   SuperV-Manager.exe --demo --screenshot tour-en
+#   SuperV-Manager.exe --demo --language fr --screenshot tour-fr
 #   tools/readme-images.sh tour-en en
 #   tools/readme-images.sh tour-fr fr
 set -euo pipefail

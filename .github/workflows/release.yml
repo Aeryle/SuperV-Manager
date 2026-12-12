@@ -2,7 +2,7 @@
 #
 # Publishing a release on GitHub (a pre-release counts) starts it: the tests
 # run, the program is built from the release's tag on one of GitHub's Windows
-# machines, and super-v-manager.exe is attached to the release.
+# machines, and SuperV-Manager.exe is attached to the release.
 #
 # The tag has to be the version in Cargo.toml, with or without a leading "v"
 # (v0.1.0 or 0.1.0): that is the version the program shows about itself.
@@ -79,23 +79,23 @@ jobs:
       - name: Check that the program needs no runtime to be installed
         run: |
           needed=$(grep -a -i -o -E '(vcruntime|msvcp|vccorlib|concrt)[0-9_]+\.dll|ucrtbased?\.dll|api-ms-win-crt-[a-z0-9-]+\.dll' \
-            "target/$TARGET/release/super-v-manager.exe" | sort -u || true)
+            "target/$TARGET/release/SuperV-Manager.exe" | sort -u || true)
           if [[ -n "$needed" ]]; then
-            echo "::error::super-v-manager.exe needs the Visual C++ runtime: $(echo $needed)"
+            echo "::error::SuperV-Manager.exe needs the Visual C++ runtime: $(echo $needed)"
             exit 1
           fi
 
       - name: Collect the executable
         run: |
           mkdir dist
-          cp "target/$TARGET/release/super-v-manager.exe" dist/
-          sum=$(sha256sum dist/super-v-manager.exe | cut -d ' ' -f 1)
-          echo "SHA-256 of super-v-manager.exe: \`$sum\`" >> "$GITHUB_STEP_SUMMARY"
+          cp "target/$TARGET/release/SuperV-Manager.exe" dist/
+          sum=$(sha256sum dist/SuperV-Manager.exe | cut -d ' ' -f 1)
+          echo "SHA-256 of SuperV-Manager.exe: \`$sum\`" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: super-v-manager
-          path: dist/super-v-manager.exe
+          name: SuperV-Manager
+          path: dist/SuperV-Manager.exe
           if-no-files-found: error
 
   publish:
@@ -109,11 +109,11 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: super-v-manager
+          name: SuperV-Manager
           path: dist
 
       - name: Attach the executable to the release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
-        run: gh release upload "$TAG" dist/super-v-manager.exe --clobber --repo "$GITHUB_REPOSITORY"
+        run: gh release upload "$TAG" dist/SuperV-Manager.exe --clobber --repo "$GITHUB_REPOSITORY"

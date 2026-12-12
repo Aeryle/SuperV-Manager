@@ -336,13 +336,13 @@ provide it (as Hyper-V Manager does); otherwise it explains what is missing and
 offers *Restart as administrator*.
 
 ```
-super-v-manager.exe                    manage Hyper-V on this computer
-super-v-manager.exe --demo             explore the interface with a simulated host
-super-v-manager.exe --light            start with the light theme
-super-v-manager.exe --language fr      use this language for this run
-super-v-manager.exe --self-test <file> check the backend on this computer (see below)
-super-v-manager.exe --console-test <vm> <file>
-                                       check the console of a virtual machine (see below)
+SuperV-Manager.exe                    manage Hyper-V on this computer
+SuperV-Manager.exe --demo             explore the interface with a simulated host
+SuperV-Manager.exe --light            start with the light theme
+SuperV-Manager.exe --language fr      use this language for this run
+SuperV-Manager.exe --self-test <file> check the backend on this computer (see below)
+SuperV-Manager.exe --console-test <vm> <file>
+                                      check the console of a virtual machine (see below)
 ```
 
 Preferences are stored in `%APPDATA%\Super-V Manager\settings.json`, templates
@@ -363,8 +363,8 @@ installation (no extra tools needed, the linker that ships with Rust is used):
 tools/build-windows.sh
 ```
 
-The result is `target/x86_64-pc-windows-msvc/release/super-v-manager.exe`
-(`target/release/super-v-manager.exe` for the plain build on Windows), a
+The result is `target/x86_64-pc-windows-msvc/release/SuperV-Manager.exe`
+(`target/release/SuperV-Manager.exe` for the plain build on Windows), a
 single file with no runtime dependencies: the C runtime is linked into it
 (`.cargo/config.toml`), so no Visual C++ redistributable is needed.
 
@@ -379,7 +379,7 @@ details.
 
 Publishing a release on GitHub starts `.github/workflows/release.yml`. On
 GitHub's Windows machines it runs the tests and builds the program from the
-release's tag, then adds `super-v-manager.exe` to the release's files. Nothing
+release's tag, then adds `SuperV-Manager.exe` to the release's files. Nothing
 is attached when a test fails.
 
 The tag has to be the version in `Cargo.toml`, with or without a leading `v`
@@ -435,7 +435,7 @@ The tests that talk to the real servers are left out unless asked for:
 | `live_microsoft_start` | the first 100 MB of one Windows image, stopped halfway and continued |
 | `live_download` | one whole image: `SUPERV_LIVE_IMAGE` names it (`arch`, `windows-server-2022`, …), `SUPERV_LIVE_DIR` the folder to use |
 
-`super-v-manager.exe --self-test report.txt`, run from an elevated session,
+`SuperV-Manager.exe --self-test report.txt`, run from an elevated session,
 checks the real backend end to end. Existing virtual machines are only read.
 All changes are made to a scratch virtual machine created in a temporary
 folder (never started) and deleted at the end: create in a folder, settings,
@@ -447,7 +447,7 @@ Not covered by the self-test, because they need a running guest or change the
 host itself: power actions, the guest file features, virtual switch and host
 settings, TPM, and copying GPU drivers into a Windows guest.
 
-`super-v-manager.exe --console-test <name or id> report.txt` connects to the
+`SuperV-Manager.exe --console-test <name or id> report.txt` connects to the
 console of a running virtual machine the way the Console tab does and writes
 down what happened: how long connecting took, how the picture arrives, what
 the guest reports about its lock keys, and a picture of the screen
@@ -464,8 +464,8 @@ The pictures under `docs/images` come from the screenshot tour, which draws
 every view against the simulated host:
 
 ```
-super-v-manager.exe --demo --screenshot tour-en
-super-v-manager.exe --demo --language fr --screenshot tour-fr
+SuperV-Manager.exe --demo --screenshot tour-en
+SuperV-Manager.exe --demo --language fr --screenshot tour-fr
 tools/readme-images.sh tour-en en
 tools/readme-images.sh tour-fr fr
 ```
